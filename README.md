@@ -165,8 +165,13 @@ Complete this section only after using the required Code0 VS Code extension. For
 
 ## Screenshots and demonstration
 
-Add genuine screenshots to `screenshots/` after running the app. Add a short screen recording URL here only after creating and testing it.
+![Dashboard](screenshots/dashboard.png)
+![Incidents](screenshots/incidents.png)
+![Services](screenshots/services.png)
+![Login](screenshots/login.png)
+![analytics](screenshots/analytics.png)
+
 
 ## Author
 
-Built for the Frigga Cloud Labs Software Developer Intern MERN assessment. Update this section with your own details and repository/demo links before submission.
+Dhanashri Bondre
