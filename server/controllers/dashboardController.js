@@ -1,0 +1,5 @@
+import Service from '../models/Service.js';
+import Incident from '../models/Incident.js';
+export async function stats(req,res,next){try{const owner=req.user._id;const [totalServices,health,openIncidents,severity,latest,services]=await Promise.all([
+Service.countDocuments({createdBy:owner}),Service.aggregate([{$match:{createdBy:owner}},{$group:{_id:'$status',count:{$sum:1}}}]),Incident.countDocuments({createdBy:owner,status:{$ne:'resolved'}}),Incident.aggregate([{$match:{createdBy:owner,status:{$ne:'resolved'}}},{$group:{_id:'$severity',count:{$sum:1}}}]),Incident.find({createdBy:owner}).populate('service','name').sort({createdAt:-1}).limit(6),Service.find({createdBy:owner}).sort({name:1})
+]);const healthMap={healthy:0,degraded:0,down:0};health.forEach(x=>healthMap[x._id]=x.count);const severityMap={critical:0,high:0,medium:0,low:0};severity.forEach(x=>severityMap[x._id]=x.count);res.json({stats:{totalServices,health:healthMap,openIncidents,severity:severityMap,resolvedIncidents:await Incident.countDocuments({createdBy:owner,status:'resolved'})},latest,services})}catch(e){next(e)}}

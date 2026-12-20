@@ -1,0 +1,1 @@
+export function Status({value}){return <span className={`status status-${value}`}>{value?.replace('_',' ')}</span>}export function Severity({value}){return <span className={`severity severity-${value}`}>{value}</span>}
