@@ -323,8 +323,6 @@ The following workflows can be used to verify the application:
 
 ## Author
 
-## Author
-
 **Dhanashri Bondre**
 
 - **GitHub Profile:** [@dhanashribondre06](https://github.com/dhanashribondre06)
