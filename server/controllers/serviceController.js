@@ -1,8 +1,85 @@
+
 import Service from '../models/Service.js';
 import Incident from '../models/Incident.js';
-export async function listServices(req, res, next) { try { const services = await Service.find({ createdBy: req.user._id }).sort({ createdAt: -1 }); res.json({ services }) } catch (e) { next(e) } }
-export async function createService(req, res, next) { try { const { name, environment, owner, endpoint } = req.body; if (!name?.trim() || !owner?.trim()) return res.status(400).json({ message: 'Service name and owner are required' }); const service = await Service.create({ name, environment, owner, endpoint, createdBy: req.user._id }); res.status(201).json({ service }) } catch (e) { next(e) } }
-export async function updateService(req, res, next) { try { const allowed = ['name', 'environment', 'owner', 'endpoint']; const updates = Object.fromEntries(Object.entries(req.body).filter(([k]) => allowed.includes(k))); const service = await Service.findOneAndUpdate({ _id: req.params.id, createdBy: req.user._id }, updates, { new: true, runValidators: true }); if (!service) return res.status(404).json({ message: 'Service not found' }); res.json({ service }) } catch (e) { next(e) } }
+import { logActivity, createNotification } from '../utils/activityLogger.js';
+
+export async function listServices(req, res, next) {
+  try {
+    const services = await Service.find({
+      createdBy: req.user._id
+    }).sort({ createdAt: -1 });
+
+    res.json({ services });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createService(req, res, next) {
+  try {
+    const { name, environment, owner, endpoint } = req.body;
+
+    if (!name?.trim() || !owner?.trim()) {
+      return res.status(400).json({
+        message: 'Service name and owner are required'
+      });
+    }
+
+    const service = await Service.create({
+      name,
+      environment,
+      owner,
+      endpoint,
+      createdBy: req.user._id
+    });
+
+    await logActivity({
+      user: req.user,
+      action: 'created',
+      entityType: 'service',
+      entityId: service._id,
+      entityName: service.name,
+      details: `Created ${service.environment} service`
+    });
+
+    res.status(201).json({ service });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateService(req, res, next) {
+  try {
+    const allowed = ['name', 'environment', 'owner', 'endpoint'];
+
+    const updates = Object.fromEntries(
+      Object.entries(req.body).filter(([key]) => allowed.includes(key))
+    );
+
+    const service = await Service.findOneAndUpdate(
+      { _id: req.params.id, createdBy: req.user._id },
+      updates,
+      { new: true, runValidators: true }
+    );
+
+    if (!service) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+
+    await logActivity({
+      user: req.user,
+      action: 'updated',
+      entityType: 'service',
+      entityId: service._id,
+      entityName: service.name,
+      details: 'Service information updated'
+    });
+
+    res.json({ service });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function deleteService(req, res, next) {
   try {
@@ -24,22 +101,25 @@ export async function deleteService(req, res, next) {
     });
 
     if (!service) {
-      return res.status(404).json({
-        message: 'Service not found'
-      });
+      return res.status(404).json({ message: 'Service not found' });
     }
 
-    // Preserve incident history instead of deleting it.
-    // The incidents remain available for historical records.
+    await logActivity({
+      user: req.user,
+      action: 'deleted',
+      entityType: 'service',
+      entityId: service._id,
+      entityName: service.name,
+      details: 'Service deleted. Incident history preserved.'
+    });
 
     res.json({
       message: 'Service deleted. Incident history preserved.'
     });
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 }
-
 
 export async function simulateChecks(req, res, next) {
   try {
@@ -50,54 +130,51 @@ export async function simulateChecks(req, res, next) {
     const updates = [];
     let incidentsCreated = 0;
 
-    for (const s of services) {
-      // Repeatable simulation: healthy → degraded → down → healthy
-      const previousStatus = s.status;
+    for (const service of services) {
+      const previousStatus = service.status;
+
       const nextStatus = {
         healthy: 'degraded',
         degraded: 'down',
         down: 'healthy'
       };
 
-      s.status = nextStatus[s.status] || 'degraded';
+      service.status = nextStatus[service.status] || 'degraded';
 
-      s.latencyMs =
-        s.status === 'down'
+      service.latencyMs =
+        service.status === 'down'
           ? 0
-          : s.status === 'degraded'
+          : service.status === 'degraded'
             ? Math.round(450 + Math.random() * 700)
             : Math.round(45 + Math.random() * 180);
 
-      s.uptime = Number(
+      service.uptime = Number(
         Math.max(
           95,
           Math.min(
             100,
-            s.uptime + (s.status === 'healthy' ? 0.01 : -0.15)
+            service.uptime + (service.status === 'healthy' ? 0.01 : -0.15)
           )
         ).toFixed(2)
       );
 
-      s.lastCheckedAt = new Date();
-      await s.save();
+      service.lastCheckedAt = new Date();
+      await service.save();
+      updates.push(service);
 
-      updates.push(s);
-
-      // Automatically create an incident when service goes down
-      if (s.status === 'down' && previousStatus !== 'down') {
+      if (service.status === 'down' && previousStatus !== 'down') {
         const exists = await Incident.exists({
-          service: s._id,
+          service: service._id,
           createdBy: req.user._id,
           status: { $ne: 'resolved' },
           source: 'simulator'
         });
 
         if (!exists) {
-          await Incident.create({
-            title: `Service unavailable: ${s.name}`,
-            description:
-              'Generated by the OpsPilot monitoring simulator. This is simulated telemetry, not a real production alert.',
-            service: s._id,
+          const incident = await Incident.create({
+            title: `Service unavailable: ${service.name}`,
+            description: 'Generated by the OpsPilot monitoring simulator. This is simulated telemetry, not a real production alert.',
+            service: service._id,
             severity: 'critical',
             status: 'open',
             source: 'simulator',
@@ -106,6 +183,24 @@ export async function simulateChecks(req, res, next) {
               type: 'created',
               message: 'Incident automatically generated by simulated health check.'
             }]
+          });
+
+          await createNotification({
+            userId: req.user._id,
+            title: 'Critical service alert',
+            message: `${service.name} is down. A critical incident was created.`,
+            type: 'service_down',
+            relatedId: incident._id,
+            relatedType: 'incident'
+          });
+
+          await logActivity({
+            user: req.user,
+            action: 'created',
+            entityType: 'incident',
+            entityId: incident._id,
+            entityName: incident.title,
+            details: 'Automatically generated by monitoring simulator'
           });
 
           incidentsCreated++;
@@ -118,8 +213,7 @@ export async function simulateChecks(req, res, next) {
       services: updates,
       incidentsCreated
     });
-
-  } catch (e) {
-    next(e);
+  } catch (error) {
+    next(error);
   }
 }
