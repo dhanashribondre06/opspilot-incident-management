@@ -233,45 +233,35 @@ Protected endpoints require a valid JWT Bearer token. Refer to the source code f
 
 The following screenshots showcase the main pages and functionality of OpsPilot.
 
-### 1. Welcome Page
-The landing page introduces the OpsPilot platform and its core capabilities.
+### Application Screenshots
 
+**1. Welcome Page**
 ![Welcome Page](screenshots/welcome.png)
 
-### 2. Login Page
-Secure user authentication and access to the application.
-
+**2. Login Page**
 ![Login Page](screenshots/login.png.png)
 
-### 3. Dashboard / Overview
-Centralized overview of service health, incidents, and operational statistics.
+**3. Dashboard Overview**
+![Dashboard Overview](screenshots/dashboard.png.png)
 
-![Dashboard Overview](screenshots/dashboard.png)
+**4. Services Management**
+![Services Management](screenshots/services.png)
 
-### 4. Incident Management
-Create, manage, assign, and track incidents through their lifecycle.
+**5. Incident Management**
+![Incident Management](screenshots/incidents.png)
 
-![Incidents Page](screenshots/incidents.png)
+**6. Global Search**
+![Global Search](screenshots/global%20search.png)
 
-### 5. Service Management
-Manage registered services and review their simulated health information.
+**7. Analytics Dashboard**
+![Analytics Dashboard](screenshots/analytics.png)
 
-![Services Page](screenshots/services.png)
+**8. Analytics Report**
+![Analytics Report](screenshots/analytics%202.png)
 
-### 6. Advanced Analytics
-Review service performance, reliability metrics, incident summaries, and exportable reports.
+**9. Operations Center**
+![Operations Center](screenshots/operations.png)
 
-![Analytics Page](screenshots/analytics.png)
-
-### 7. Operations Management
-Access operational modules including notifications, audit logs, and system health.
-
-![Operations Page](screenshots/operations.png)
-
-### 8. Global Search
-Search across available operational records from a centralized interface.
-
-![Global Search Page](screenshots/global_search.png)
 
 ## AI-Assisted Development Experience — Code0
 
