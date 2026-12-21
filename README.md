@@ -271,8 +271,7 @@ Access operational modules including notifications, audit logs, and system healt
 ### 8. Global Search
 Search across available operational records from a centralized interface.
 
-![Global Search Page](screenshots/global-search.png)
-
+![Global Search Page](screenshots/global.png)
 
 ## AI-Assisted Development Experience — Code0
 
