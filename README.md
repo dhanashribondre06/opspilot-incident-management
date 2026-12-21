@@ -241,7 +241,7 @@ The landing page introduces the OpsPilot platform and its core capabilities.
 ### 2. Login Page
 Secure user authentication and access to the application.
 
-![Login Page](screenshots/login.png)
+![Login Page](screenshots/login.png.png)
 
 ### 3. Dashboard / Overview
 Centralized overview of service health, incidents, and operational statistics.
@@ -271,7 +271,7 @@ Access operational modules including notifications, audit logs, and system healt
 ### 8. Global Search
 Search across available operational records from a centralized interface.
 
-![Global Search Page](screenshots/global.png)
+![Global Search Page](screenshots/global_search.png)
 
 ## AI-Assisted Development Experience — Code0
 
@@ -333,12 +333,14 @@ The following workflows can be used to verify the application:
 
 ## Author
 
+## Author
+
 **Dhanashri Bondre**
 
-GitHub: [Add your GitHub profile link](YOUR_GITHUB_PROFILE_URL)
+- **GitHub Profile:** [@dhanashribondre06](https://github.com/dhanashribondre06)
+- **Project Repository:** [OpsPilot – Intelligent DevOps Incident Management Platform](https://github.com/dhanashribondre06/opspilot-incident-management)
 
-Project Repository: [OpsPilot](YOUR_PUBLIC_GITHUB_REPOSITORY_URL)
-
+Thank you for reviewing my project!
 ---
 
 *Developed as a software engineering assessment project using the MERN stack and AI-assisted development with Code0.*
